@@ -86,3 +86,7 @@ export function canSeeLeadDetails(role: string) {
 export function canAssignWork(role: string) {
   return role === "admin";
 }
+
+export function canManageHr(role: string) {
+  return role === "admin" || role === "hr" || role === "manager";
+}

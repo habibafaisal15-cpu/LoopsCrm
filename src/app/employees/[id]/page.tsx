@@ -39,6 +39,8 @@ export default function EmployeeProfilePage() {
             leads: [],
             followUps: [],
             workLogs: [],
+            attendance: [],
+            leaveRequests: [],
           },
     [employee, workFor],
   );

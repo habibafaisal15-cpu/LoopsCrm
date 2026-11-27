@@ -1168,6 +1168,7 @@ a {
 .role-badge.sales { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: #0e7490; }
 .role-badge.developer { background: color-mix(in srgb, #818cf8 18%, var(--surface)); color: #4f46e5; }
 .role-badge.support { background: var(--surface-2); color: var(--muted); }
+.role-badge.hr { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 
 .employee-card {
   display: block;
@@ -1314,6 +1315,18 @@ a {
 .lead-badge.discussion { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #be185d; }
 .lead-badge.idea { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 .lead-badge.additional { background: var(--surface-2); color: var(--muted); }
+.lead-badge.present,
+.lead-badge.remote,
+.lead-badge.approved { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
+.lead-badge.late,
+.lead-badge.pending,
+.lead-badge.casual { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #be185d; }
+.lead-badge.leave,
+.lead-badge.annual,
+.lead-badge.sick { background: var(--brand-soft); color: var(--brand); }
+.lead-badge.absent,
+.lead-badge.rejected,
+.lead-badge.unpaid { background: var(--danger-soft); color: var(--danger); }
 
 .dropdown-link {
   width: 100%;

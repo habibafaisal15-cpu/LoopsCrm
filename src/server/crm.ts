@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { canAssignWork, canSeeAllWork, canSeeLeadDetails, hashPassword } from "./auth";
+import { canAssignWork, canManageHr, canSeeAllWork, canSeeLeadDetails, hashPassword } from "./auth";
 import {
   asActivity,
   asColdCall,
@@ -9,6 +9,8 @@ import {
   asFollowUp,
   asLead,
   asTask,
+  asAttendance,
+  asLeaveRequest,
   asTeamMessage,
   asThread,
   publicEmployee,
@@ -26,7 +28,8 @@ function ownerFilter(employee: Employee) {
 
 export async function loadWorkspace(employee: Employee) {
   const filter = ownerFilter(employee);
-  const [employees, companies, contacts, deals, tasks, threads, activities, coldCalls, leads, followUps, workLogs, teamMessages] =
+  const hrFilter = canManageHr(employee.role) ? {} : { ownerId: employee.id };
+  const [employees, companies, contacts, deals, tasks, threads, activities, coldCalls, leads, followUps, workLogs, teamMessages, attendance, leaveRequests] =
     await Promise.all([
       db.employee.findMany({ orderBy: { createdAt: "desc" } }),
       db.company.findMany({ orderBy: { name: "asc" } }),
@@ -47,6 +50,8 @@ export async function loadWorkspace(employee: Employee) {
       db.followUp.findMany({ where: filter, orderBy: { dueAt: "asc" } }),
       db.devWork.findMany({ where: filter, orderBy: { workedAt: "desc" } }),
       db.teamMessage.findMany({ orderBy: { createdAt: "asc" }, take: 300 }),
+      db.attendance.findMany({ where: hrFilter, orderBy: { day: "desc" } }),
+      db.leaveRequest.findMany({ where: hrFilter, orderBy: { createdAt: "desc" } }),
     ]);
 
   const hideLeadPii = !canSeeLeadDetails(employee.role);
@@ -78,6 +83,8 @@ export async function loadWorkspace(employee: Employee) {
     }),
     workLogs: workLogs.map(asDevWork),
     teamMessages: teamMessages.map(asTeamMessage),
+    attendance: attendance.map(asAttendance),
+    leaveRequests: leaveRequests.map(asLeaveRequest),
     unreadChatCount: await unreadTeamChatCount(employee.id),
   };
 }

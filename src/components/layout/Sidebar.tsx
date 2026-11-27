@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BadgeCheck,
   Bell,
+  Briefcase,
   Building2,
   CalendarDays,
   CheckSquare,
@@ -40,11 +41,12 @@ const links: {
   { href: "/work", label: "Daily work", icon: Code2, roles: ["admin", "manager", "developer"] },
   { href: "/contacts", label: "Contacts", icon: Users, roles: ["admin", "sales", "support"] },
   { href: "/messages", label: "Team chat", icon: MessageSquare },
+  { href: "/hr", label: "HR", icon: Briefcase },
   { href: "/deals", label: "Deals", icon: Handshake, roles: ["admin", "sales"] },
-  { href: "/tasks", label: "Tasks", icon: CheckSquare, roles: ["admin", "manager", "sales", "developer", "support"] },
+  { href: "/tasks", label: "Tasks", icon: CheckSquare, roles: ["admin", "manager", "sales", "developer", "support", "hr"] },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, roles: ["admin", "sales", "support"] },
   { href: "/companies", label: "Companies", icon: Building2, roles: ["admin", "sales", "support"] },
-  { href: "/employees", label: "Team", icon: UserRound, roles: ["admin", "manager"] },
+  { href: "/employees", label: "Team", icon: UserRound, roles: ["admin", "manager", "hr"] },
   { href: "/reports", label: "Reports", icon: PieChart, roles: ["admin", "manager"] },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

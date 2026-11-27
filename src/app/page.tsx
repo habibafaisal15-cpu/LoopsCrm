@@ -17,7 +17,8 @@ import { DEV_WORK_KINDS } from "@/data/types";
 import { formatDateTime } from "@/lib/utils";
 
 export default function DashboardPage() {
-  const { profile, canSeeAllWork, canSeeLeadDetails, isDeveloper, workLogs } = useCrm();
+  const { profile, canSeeAllWork, canSeeLeadDetails, isDeveloper, workLogs, currentEmployee } = useCrm();
+  const isHr = currentEmployee.role === "hr";
   const today = workLogs.filter((item) => inWorkRange(item.workedAt, "today"));
 
   return (
@@ -34,7 +35,9 @@ export default function DashboardPage() {
                 ? "Team daily work plus every lead and phone number."
                 : isDeveloper
                   ? "Log today's websites, POS builds, discussions, ideas and extra work."
-                  : "Your daily calls, leads and follow-up reminders."}
+                  : isHr
+                    ? "Check attendance, review leave, and keep the people roster current."
+                    : "Your daily calls, leads and follow-up reminders."}
           </p>
         </div>
         <time dateTime={new Date().toISOString()}>{longDate()}</time>
@@ -87,6 +90,23 @@ export default function DashboardPage() {
                 <p className="empty-note">Nothing logged today yet. Add a website, POS, discussion or idea.</p>
               )}
             </div>
+          </Card>
+          <UpcomingTasks />
+        </div>
+      ) : null}
+
+      {isHr ? (
+        <div className="stack" style={{ marginTop: 24 }}>
+          <Card>
+            <div className="card-head">
+              <h2>HR desk</h2>
+              <Link href="/hr" className="muted-link">
+                Open HR
+              </Link>
+            </div>
+            <p className="empty-note">
+              Mark today's attendance, approve leave requests, and see who is in.
+            </p>
           </Card>
           <UpcomingTasks />
         </div>

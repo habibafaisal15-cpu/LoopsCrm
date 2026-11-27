@@ -26,6 +26,11 @@ import type {
   FollowUpOutcome,
   Lead,
   LeadStatus,
+  AttendanceItem,
+  AttendanceStatus,
+  LeaveKind,
+  LeaveRequestItem,
+  LeaveStatus,
   TaskItem,
   TeamChatMessage,
   TaskType,
@@ -49,6 +54,7 @@ interface CrmContextValue extends CrmData {
   canSeeAllWork: boolean;
   canSeeLeadDetails: boolean;
   canAssignWork: boolean;
+  canManageHr: boolean;
   visibleContacts: Contact[];
   visibleDeals: Deal[];
   visibleTasks: TaskItem[];
@@ -59,6 +65,8 @@ interface CrmContextValue extends CrmData {
   followUps: FollowUpItem[];
   workLogs: DevWorkItem[];
   teamMessages: TeamChatMessage[];
+  attendance: AttendanceItem[];
+  leaveRequests: LeaveRequestItem[];
   unreadChatCount: number;
   isDeveloper: boolean;
   isSales: boolean;
@@ -75,6 +83,8 @@ interface CrmContextValue extends CrmData {
     leads: Lead[];
     followUps: FollowUpItem[];
     workLogs: DevWorkItem[];
+    attendance: AttendanceItem[];
+    leaveRequests: LeaveRequestItem[];
   };
   refresh: () => Promise<void>;
   refreshChat: () => Promise<void>;
@@ -130,6 +140,22 @@ interface CrmContextValue extends CrmData {
     details?: string;
     workedAt?: string;
   }) => Promise<void>;
+  markAttendance: (input: {
+    ownerId?: string;
+    day?: string;
+    status: AttendanceStatus;
+    notes?: string;
+  }) => Promise<void>;
+  requestLeave: (input: {
+    startDate: string;
+    endDate: string;
+    kind: LeaveKind;
+    reason: string;
+  }) => Promise<void>;
+  reviewLeave: (
+    id: string,
+    input: { status: Exclude<LeaveStatus, "pending">; reviewNote?: string },
+  ) => Promise<void>;
 }
 
 const emptyEmployee: Employee = {
@@ -213,12 +239,18 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   const followUps = data?.followUps ?? [];
   const workLogs = data?.workLogs ?? [];
   const teamMessages = data?.teamMessages ?? [];
+  const attendance = data?.attendance ?? [];
+  const leaveRequests = data?.leaveRequests ?? [];
   const unreadChatCount = data?.unreadChatCount ?? 0;
 
   const value = useMemo<CrmContextValue>(() => {
     const isAdmin = currentEmployee.role === "admin";
     const canSeeAll = currentEmployee.role === "admin" || currentEmployee.role === "manager";
     const canSeeLeadDetails = currentEmployee.role === "admin" || currentEmployee.role === "sales";
+    const manageHr =
+      currentEmployee.role === "admin" ||
+      currentEmployee.role === "hr" ||
+      currentEmployee.role === "manager";
 
     return {
       employees,
@@ -233,6 +265,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       followUps,
       workLogs,
       teamMessages,
+      attendance,
+      leaveRequests,
       unreadChatCount,
       profile: {
         name: currentEmployee.name,
@@ -249,6 +283,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       canSeeAllWork: canSeeAll,
       canSeeLeadDetails,
       canAssignWork: isAdmin,
+      canManageHr: manageHr,
       isDeveloper: currentEmployee.role === "developer",
       isSales: currentEmployee.role === "sales",
       visibleContacts: contacts,
@@ -269,6 +304,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         leads: owned(leads, employeeId),
         followUps: owned(followUps, employeeId),
         workLogs: owned(workLogs, employeeId),
+        attendance: owned(attendance, employeeId),
+        leaveRequests: owned(leaveRequests, employeeId),
       }),
       refresh,
       refreshChat,
@@ -305,6 +342,12 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       updateLeadStatus: (id, status, notes) =>
         run(() => api(`/api/leads/${id}`, { method: "PATCH", body: JSON.stringify({ status, notes }) })),
       logWork: (input) => run(() => api("/api/work", { method: "POST", body: JSON.stringify(input) })),
+      markAttendance: (input) =>
+        run(() => api("/api/hr/attendance", { method: "POST", body: JSON.stringify(input) })),
+      requestLeave: (input) =>
+        run(() => api("/api/hr/leave", { method: "POST", body: JSON.stringify(input) })),
+      reviewLeave: (id, input) =>
+        run(() => api(`/api/hr/leave/${id}`, { method: "PATCH", body: JSON.stringify(input) })),
     };
   }, [
     activities,
@@ -313,6 +356,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     leads,
     workLogs,
     teamMessages,
+    attendance,
+    leaveRequests,
     unreadChatCount,
     refreshChat,
     markChatRead,
