@@ -58,7 +58,7 @@ export default function SettingsPage() {
         </Card>
         <Card className="settings-card">
           <h2>Appearance</h2>
-          <p>Switch between light and dark. The Loops cyan-to-pink palette stays in both modes.</p>
+          <p>Switch between light and dark. The Loops teal palette stays in both modes.</p>
           <div className="theme-picks">
             <button
               type="button"

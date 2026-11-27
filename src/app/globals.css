@@ -3,46 +3,46 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --canvas: #f3f5fb;
+  --canvas: #e6f4f2;
   --surface: #ffffff;
-  --surface-2: #eef1f8;
-  --ink: #12141c;
-  --muted: #6b7288;
-  --line: #e3e6f0;
-  --brand: #6d5efc;
-  --brand-2: #22d3ee;
-  --brand-3: #f472b6;
-  --brand-soft: #ecebff;
-  --sidebar: #fbfcfe;
-  --sidebar-border: #eaedf5;
-  --nav: #5b6278;
-  --shadow: 0 8px 28px rgba(18, 20, 40, 0.06);
+  --surface-2: #d9eeea;
+  --ink: #0a0d0e;
+  --muted: #5b6b6e;
+  --line: #cfe3df;
+  --brand: #0e9588;
+  --brand-2: #14b8a6;
+  --brand-3: #1e272a;
+  --brand-soft: #e6f4f2;
+  --sidebar: #ffffff;
+  --sidebar-border: #d5e8e5;
+  --nav: #1e272a;
+  --shadow: 0 8px 28px rgba(14, 149, 136, 0.08);
   --danger: #e11d48;
   --danger-soft: #fff1f3;
-  --success: #0f9f6e;
-  --modal-dim: rgba(12, 14, 24, 0.4);
+  --success: #0e9588;
+  --modal-dim: rgba(10, 13, 14, 0.45);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #0b0d12;
-  --surface: #141722;
-  --surface-2: #1c2030;
-  --ink: #f3f5fb;
-  --muted: #9aa3b8;
-  --line: #2a3044;
-  --brand: #8b7cff;
-  --brand-2: #5ce1f0;
-  --brand-3: #f472b6;
-  --brand-soft: #24203a;
-  --sidebar: #10131c;
-  --sidebar-border: #1d2233;
-  --nav: #9aa3b8;
-  --shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+  --canvas: #0a0d0e;
+  --surface: #1e272a;
+  --surface-2: #263033;
+  --ink: #e6f4f2;
+  --muted: #9bb0ad;
+  --line: #334145;
+  --brand: #0e9588;
+  --brand-2: #2ec4b6;
+  --brand-3: #e6f4f2;
+  --brand-soft: #143532;
+  --sidebar: #0a0d0e;
+  --sidebar-border: #1e272a;
+  --nav: #e6f4f2;
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
   --danger: #fb7185;
   --danger-soft: #3a1d28;
-  --success: #34d399;
-  --modal-dim: rgba(0, 0, 0, 0.55);
+  --success: #2ec4b6;
+  --modal-dim: rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
@@ -185,7 +185,7 @@ a {
 
 .nav-item.active {
   background: var(--brand-soft);
-  color: var(--ink);
+  color: var(--brand);
   font-weight: 600;
 }
 
@@ -546,10 +546,10 @@ a {
   margin-bottom: 18px;
 }
 
-.kpi-icon.blue { background: color-mix(in srgb, var(--brand-2) 18%, var(--surface)); color: #0891b2; }
+.kpi-icon.blue { background: color-mix(in srgb, var(--brand-2) 18%, var(--surface)); color: var(--brand); }
 .kpi-icon.purple { background: var(--brand-soft); color: var(--brand); }
-.kpi-icon.gold { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #db2777; }
-.kpi-icon.peach { background: color-mix(in srgb, #fb923c 16%, var(--surface)); color: #c2410c; }
+.kpi-icon.gold { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
+.kpi-icon.peach { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: var(--brand-3); }
 
 .kpi .label {
   color: var(--muted);
@@ -592,11 +592,11 @@ a {
   border-radius: 4px;
 }
 
-.funnel-band.s1 { width: 168px; background: #5ce1f0; }
-.funnel-band.s2 { width: 142px; background: #7dd3fc; }
-.funnel-band.s3 { width: 116px; background: #8b7cff; }
-.funnel-band.s4 { width: 90px; background: #c084fc; }
-.funnel-band.s5 { width: 64px; background: #f472b6; }
+.funnel-band.s1 { width: 168px; background: #2ec4b6; }
+.funnel-band.s2 { width: 142px; background: #0e9588; }
+.funnel-band.s3 { width: 116px; background: #0b7a70; }
+.funnel-band.s4 { width: 90px; background: #1e272a; }
+.funnel-band.s5 { width: 64px; background: #0a0d0e; }
 
 .pipeline-legend {
   display: flex;
@@ -686,16 +686,16 @@ a {
   font-weight: 550;
 }
 
-.badge.new { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: #0e7490; }
+.badge.new { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }
 .badge.contacted { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 .badge.qualified { background: var(--brand-soft); color: var(--brand); }
-.badge.proposal { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #be185d; }
+.badge.proposal { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
 .badge.won { background: color-mix(in srgb, var(--success) 18%, var(--surface)); color: var(--success); }
 
 .type-pill.call { background: var(--surface-2); color: var(--muted); }
-.type-pill.email { background: color-mix(in srgb, var(--brand-2) 14%, var(--surface)); color: #0369a1; }
+.type-pill.email { background: color-mix(in srgb, var(--brand-2) 14%, var(--surface)); color: var(--brand); }
 .type-pill.meeting { background: var(--brand-soft); color: var(--brand); }
-.type-pill.task { background: color-mix(in srgb, var(--brand-3) 14%, var(--surface)); color: #be185d; }
+.type-pill.task { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand); }
 
 .list {
   display: flex;
@@ -758,10 +758,10 @@ a {
   flex-shrink: 0;
 }
 
-.activity-icon.call { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: #0891b2; }
+.activity-icon.call { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }
 .activity-icon.email { background: var(--brand-soft); color: var(--brand); }
 .activity-icon.meeting { background: var(--surface-2); color: var(--muted); }
-.activity-icon.deal { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #db2777; }
+.activity-icon.deal { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
 .activity-icon.message { background: var(--surface-2); color: var(--muted); }
 .activity-icon.work { background: var(--brand-soft); color: var(--brand); }
 
@@ -804,7 +804,7 @@ a {
 }
 
 .btn.primary {
-  background: linear-gradient(135deg, #22d3ee 0%, #6d5efc 52%, #f472b6 100%);
+  background: linear-gradient(135deg, #14b8a6 0%, #0e9588 52%, #0b7a70 100%);
   color: white;
 }
 
@@ -1163,10 +1163,10 @@ a {
   text-transform: capitalize;
 }
 
-.role-badge.admin { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #be185d; }
+.role-badge.admin { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
 .role-badge.manager { background: var(--brand-soft); color: var(--brand); }
-.role-badge.sales { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: #0e7490; }
-.role-badge.developer { background: color-mix(in srgb, #818cf8 18%, var(--surface)); color: #4f46e5; }
+.role-badge.sales { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }
+.role-badge.developer { background: var(--surface-2); color: var(--ink); }
 .role-badge.support { background: var(--surface-2); color: var(--muted); }
 .role-badge.hr { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 
@@ -1306,13 +1306,13 @@ a {
 .lead-badge.not_interested,
 .lead-badge.wasted { background: var(--danger-soft); color: var(--danger); }
 .lead-badge.callback,
-.lead-badge.following { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #be185d; }
+.lead-badge.following { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.interested,
-.lead-badge.open { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: #0e7490; }
+.lead-badge.open { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.client { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
-.lead-badge.website { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: #0e7490; }
+.lead-badge.website { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.pos { background: var(--brand-soft); color: var(--brand); }
-.lead-badge.discussion { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #be185d; }
+.lead-badge.discussion { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.idea { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 .lead-badge.additional { background: var(--surface-2); color: var(--muted); }
 .lead-badge.present,
@@ -1320,7 +1320,7 @@ a {
 .lead-badge.approved { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 .lead-badge.late,
 .lead-badge.pending,
-.lead-badge.casual { background: color-mix(in srgb, var(--brand-3) 16%, var(--surface)); color: #be185d; }
+.lead-badge.casual { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.leave,
 .lead-badge.annual,
 .lead-badge.sick { background: var(--brand-soft); color: var(--brand); }
