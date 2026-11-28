@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { canAssignWork, canManageHr, canSeeAllWork, canSeeLeadDetails, hashPassword } from "./auth";
+import { canAssignWork, canManageHr, canSeeAllWork, canSeeFinance, canSeeLeadDetails, hashPassword } from "./auth";
 import {
   asActivity,
   asColdCall,
@@ -10,6 +10,7 @@ import {
   asLead,
   asTask,
   asAttendance,
+  asFinance,
   asLeaveRequest,
   asTeamMessage,
   asThread,
@@ -29,7 +30,8 @@ function ownerFilter(employee: Employee) {
 export async function loadWorkspace(employee: Employee) {
   const filter = ownerFilter(employee);
   const hrFilter = canManageHr(employee.role) ? {} : { ownerId: employee.id };
-  const [employees, companies, contacts, deals, tasks, threads, activities, coldCalls, leads, followUps, workLogs, teamMessages, attendance, leaveRequests] =
+  const financeFilter = canSeeFinance(employee.role) ? {} : { ownerId: employee.id };
+  const [employees, companies, contacts, deals, tasks, threads, activities, coldCalls, leads, followUps, workLogs, teamMessages, attendance, leaveRequests, financeEntries] =
     await Promise.all([
       db.employee.findMany({ orderBy: { createdAt: "desc" } }),
       db.company.findMany({ orderBy: { name: "asc" } }),
@@ -52,6 +54,7 @@ export async function loadWorkspace(employee: Employee) {
       db.teamMessage.findMany({ orderBy: { createdAt: "asc" }, take: 300 }),
       db.attendance.findMany({ where: hrFilter, orderBy: { day: "desc" } }),
       db.leaveRequest.findMany({ where: hrFilter, orderBy: { createdAt: "desc" } }),
+      db.financeEntry.findMany({ where: financeFilter, orderBy: { occurredAt: "desc" } }),
     ]);
 
   const hideLeadPii = !canSeeLeadDetails(employee.role);
@@ -85,6 +88,7 @@ export async function loadWorkspace(employee: Employee) {
     teamMessages: teamMessages.map(asTeamMessage),
     attendance: attendance.map(asAttendance),
     leaveRequests: leaveRequests.map(asLeaveRequest),
+    financeEntries: financeEntries.map(asFinance),
     unreadChatCount: await unreadTeamChatCount(employee.id),
   };
 }

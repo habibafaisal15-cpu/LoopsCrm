@@ -20,6 +20,7 @@ import {
   UserPlus,
   UserRound,
   Users,
+  Wallet,
 } from "lucide-react";
 import { Brand, LoopsLogo } from "@/components/Brand";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ const links: {
   { href: "/contacts", label: "Contacts", icon: Users, roles: ["admin", "sales", "support"] },
   { href: "/messages", label: "Team chat", icon: MessageSquare },
   { href: "/hr", label: "HR", icon: Briefcase },
+  { href: "/finance", label: "Finance", icon: Wallet },
   { href: "/deals", label: "Deals", icon: Handshake, roles: ["admin", "sales"] },
   { href: "/tasks", label: "Tasks", icon: CheckSquare, roles: ["admin", "manager", "sales", "developer", "support", "hr"] },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, roles: ["admin", "sales", "support"] },

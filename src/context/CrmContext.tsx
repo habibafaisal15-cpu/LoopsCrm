@@ -28,6 +28,8 @@ import type {
   LeadStatus,
   AttendanceItem,
   AttendanceStatus,
+  FinanceEntry,
+  FinanceKind,
   LeaveKind,
   LeaveRequestItem,
   LeaveStatus,
@@ -55,6 +57,7 @@ interface CrmContextValue extends CrmData {
   canSeeLeadDetails: boolean;
   canAssignWork: boolean;
   canManageHr: boolean;
+  canSeeFinance: boolean;
   visibleContacts: Contact[];
   visibleDeals: Deal[];
   visibleTasks: TaskItem[];
@@ -67,6 +70,7 @@ interface CrmContextValue extends CrmData {
   teamMessages: TeamChatMessage[];
   attendance: AttendanceItem[];
   leaveRequests: LeaveRequestItem[];
+  financeEntries: FinanceEntry[];
   unreadChatCount: number;
   isDeveloper: boolean;
   isSales: boolean;
@@ -85,6 +89,7 @@ interface CrmContextValue extends CrmData {
     workLogs: DevWorkItem[];
     attendance: AttendanceItem[];
     leaveRequests: LeaveRequestItem[];
+    financeEntries: FinanceEntry[];
   };
   refresh: () => Promise<void>;
   refreshChat: () => Promise<void>;
@@ -156,6 +161,15 @@ interface CrmContextValue extends CrmData {
     id: string,
     input: { status: Exclude<LeaveStatus, "pending">; reviewNote?: string },
   ) => Promise<void>;
+  addFinanceEntry: (input: {
+    kind: FinanceKind;
+    title: string;
+    amount: number;
+    notes?: string;
+    occurredAt?: string;
+    ownerId?: string;
+  }) => Promise<void>;
+  deleteFinanceEntry: (id: string) => Promise<void>;
 }
 
 const emptyEmployee: Employee = {
@@ -241,6 +255,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   const teamMessages = data?.teamMessages ?? [];
   const attendance = data?.attendance ?? [];
   const leaveRequests = data?.leaveRequests ?? [];
+  const financeEntries = data?.financeEntries ?? [];
   const unreadChatCount = data?.unreadChatCount ?? 0;
 
   const value = useMemo<CrmContextValue>(() => {
@@ -267,6 +282,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       teamMessages,
       attendance,
       leaveRequests,
+      financeEntries,
       unreadChatCount,
       profile: {
         name: currentEmployee.name,
@@ -284,6 +300,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       canSeeLeadDetails,
       canAssignWork: isAdmin,
       canManageHr: manageHr,
+      canSeeFinance: isAdmin,
       isDeveloper: currentEmployee.role === "developer",
       isSales: currentEmployee.role === "sales",
       visibleContacts: contacts,
@@ -306,6 +323,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         workLogs: owned(workLogs, employeeId),
         attendance: owned(attendance, employeeId),
         leaveRequests: owned(leaveRequests, employeeId),
+        financeEntries: owned(financeEntries, employeeId),
       }),
       refresh,
       refreshChat,
@@ -348,6 +366,9 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         run(() => api("/api/hr/leave", { method: "POST", body: JSON.stringify(input) })),
       reviewLeave: (id, input) =>
         run(() => api(`/api/hr/leave/${id}`, { method: "PATCH", body: JSON.stringify(input) })),
+      addFinanceEntry: (input) =>
+        run(() => api("/api/finance", { method: "POST", body: JSON.stringify(input) })),
+      deleteFinanceEntry: (id) => run(() => api(`/api/finance/${id}`, { method: "DELETE" })),
     };
   }, [
     activities,
@@ -358,6 +379,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     teamMessages,
     attendance,
     leaveRequests,
+    financeEntries,
     unreadChatCount,
     refreshChat,
     markChatRead,

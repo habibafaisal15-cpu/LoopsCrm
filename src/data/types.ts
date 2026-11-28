@@ -234,6 +234,26 @@ export interface LeaveRequestItem {
   createdAt: string;
 }
 
+export type FinanceKind = "revenue" | "investment" | "expense" | "budget";
+
+export const FINANCE_KINDS: { id: FinanceKind; label: string }[] = [
+  { id: "revenue", label: "Revenue" },
+  { id: "investment", label: "Investment" },
+  { id: "expense", label: "Expense" },
+  { id: "budget", label: "Budget" },
+];
+
+export interface FinanceEntry {
+  id: string;
+  kind: FinanceKind;
+  title: string;
+  amount: number;
+  notes: string;
+  occurredAt: string;
+  ownerId: string;
+  createdAt: string;
+}
+
 export interface CrmData {
   employees: Employee[];
   contacts: Contact[];
@@ -249,6 +269,7 @@ export interface CrmData {
   teamMessages: TeamChatMessage[];
   attendance: AttendanceItem[];
   leaveRequests: LeaveRequestItem[];
+  financeEntries: FinanceEntry[];
 }
 
 export interface UserProfile {

@@ -14,6 +14,8 @@ import type {
   TeamChatMessage,
   AttendanceItem,
   AttendanceStatus,
+  FinanceEntry,
+  FinanceKind,
   LeaveKind,
   LeaveRequestItem,
   LeaveStatus,
@@ -329,6 +331,28 @@ export function asLeaveRequest(row: {
     status: row.status as LeaveStatus,
     reviewNote: row.reviewNote,
     reviewedBy: row.reviewedBy ?? undefined,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function asFinance(row: {
+  id: string;
+  kind: string;
+  title: string;
+  amount: number;
+  notes: string;
+  occurredAt: Date;
+  ownerId: string;
+  createdAt: Date;
+}): FinanceEntry {
+  return {
+    id: row.id,
+    kind: row.kind as FinanceKind,
+    title: row.title,
+    amount: row.amount,
+    notes: row.notes,
+    occurredAt: row.occurredAt.toISOString(),
+    ownerId: row.ownerId,
     createdAt: row.createdAt.toISOString(),
   };
 }
