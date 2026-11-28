@@ -41,6 +41,7 @@ export default function EmployeeProfilePage() {
             workLogs: [],
             attendance: [],
             leaveRequests: [],
+            financeEntries: [],
           },
     [employee, workFor],
   );
