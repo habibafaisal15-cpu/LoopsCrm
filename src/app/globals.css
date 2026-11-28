@@ -1327,6 +1327,8 @@ a {
 .lead-badge.absent,
 .lead-badge.rejected,
 .lead-badge.unpaid { background: var(--danger-soft); color: var(--danger); }
+.lead-badge.upwork { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
+.lead-badge.linkedin { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.revenue,
 .lead-badge.earning { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 .lead-badge.investment { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }

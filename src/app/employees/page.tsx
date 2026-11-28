@@ -92,6 +92,14 @@ export default function EmployeesPage() {
                         {work.coldCalls.filter((call) => inWorkRange(call.calledAt, "today")).length} calls today
                       </span>
                       <span className="chip">
+                        {work.bdWork.filter((item) => item.platform === "upwork" && inWorkRange(item.workedAt, "today")).length}{" "}
+                        Upwork today
+                      </span>
+                      <span className="chip">
+                        {work.bdWork.filter((item) => item.platform === "linkedin" && inWorkRange(item.workedAt, "today")).length}{" "}
+                        LinkedIn today
+                      </span>
+                      <span className="chip">
                         {work.leads.filter((lead) => inWorkRange(lead.createdAt, "today")).length} leads today
                       </span>
                       <span className="chip">

@@ -24,7 +24,7 @@ export const EMPLOYEE_ROLES: { id: EmployeeRole; label: string; description: str
   { id: "admin", label: "Admin", description: "See every lead and phone number, add employees, and review all work" },
   { id: "manager", label: "Manager", description: "See team counts and log daily tasks. Admin sees tasks you mark done." },
   { id: "hr", label: "HR", description: "Log and update company finances in PKR. Only admin can see the totals." },
-  { id: "sales", label: "Business Developer", description: "Daily cold calls, leads, follow-ups, clients and your own tasks" },
+  { id: "sales", label: "Business Developer", description: "Cold calls, Upwork, LinkedIn, leads, follow-ups, clients and your own tasks" },
   { id: "developer", label: "Developer", description: "Log websites, POS builds, discussions, ideas and daily tasks" },
   { id: "support", label: "Support", description: "Own conversations and customer tasks" },
 ];
@@ -179,58 +179,27 @@ export interface DevWorkItem {
   ownerId: string;
 }
 
+export type BdPlatform = "upwork" | "linkedin";
+
+export const BD_PLATFORMS: { id: BdPlatform; label: string }[] = [
+  { id: "upwork", label: "Upwork" },
+  { id: "linkedin", label: "LinkedIn" },
+];
+
+export interface BdWorkItem {
+  id: string;
+  platform: BdPlatform;
+  title: string;
+  details: string;
+  workedAt: string;
+  ownerId: string;
+}
+
 export interface TeamChatMessage {
   id: string;
   text: string;
   senderId: string;
   senderName: string;
-  createdAt: string;
-}
-
-export type AttendanceStatus = "present" | "late" | "remote" | "leave" | "absent";
-export type LeaveKind = "casual" | "sick" | "annual" | "unpaid";
-export type LeaveStatus = "pending" | "approved" | "rejected";
-
-export const ATTENDANCE_STATUSES: { id: AttendanceStatus; label: string }[] = [
-  { id: "present", label: "Present" },
-  { id: "late", label: "Late" },
-  { id: "remote", label: "Remote" },
-  { id: "leave", label: "On leave" },
-  { id: "absent", label: "Absent" },
-];
-
-export const LEAVE_KINDS: { id: LeaveKind; label: string }[] = [
-  { id: "casual", label: "Casual" },
-  { id: "sick", label: "Sick" },
-  { id: "annual", label: "Annual" },
-  { id: "unpaid", label: "Unpaid" },
-];
-
-export const LEAVE_STATUSES: { id: LeaveStatus; label: string }[] = [
-  { id: "pending", label: "Pending" },
-  { id: "approved", label: "Approved" },
-  { id: "rejected", label: "Rejected" },
-];
-
-export interface AttendanceItem {
-  id: string;
-  day: string;
-  status: AttendanceStatus;
-  notes: string;
-  ownerId: string;
-  createdAt: string;
-}
-
-export interface LeaveRequestItem {
-  id: string;
-  ownerId: string;
-  startDate: string;
-  endDate: string;
-  kind: LeaveKind;
-  reason: string;
-  status: LeaveStatus;
-  reviewNote: string;
-  reviewedBy?: string;
   createdAt: string;
 }
 
@@ -267,9 +236,8 @@ export interface CrmData {
   leads: Lead[];
   followUps: FollowUpItem[];
   workLogs: DevWorkItem[];
+  bdWork: BdWorkItem[];
   teamMessages: TeamChatMessage[];
-  attendance: AttendanceItem[];
-  leaveRequests: LeaveRequestItem[];
   financeEntries: FinanceEntry[];
 }
 

@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { canAddFinance, canAssignWork, canManageHr, canSeeAllWork, canSeeFinance, canSeeLeadDetails, hashPassword } from "./auth";
+import { canAddFinance, canAssignWork, canSeeAllWork, canSeeFinance, canSeeLeadDetails, hashPassword } from "./auth";
 import {
   asActivity,
   asColdCall,
@@ -9,9 +9,8 @@ import {
   asFollowUp,
   asLead,
   asTask,
-  asAttendance,
+  asBdWork,
   asFinance,
-  asLeaveRequest,
   asTeamMessage,
   asThread,
   publicEmployee,
@@ -29,13 +28,12 @@ function ownerFilter(employee: Employee) {
 
 export async function loadWorkspace(employee: Employee) {
   const filter = ownerFilter(employee);
-  const hrFilter = canManageHr(employee.role) ? {} : { ownerId: employee.id };
   const financeFilter = canSeeFinance(employee.role)
     ? {}
     : canAddFinance(employee.role)
       ? { ownerId: employee.id }
       : { id: "__none__" };
-  const [employees, companies, contacts, deals, tasks, threads, activities, coldCalls, leads, followUps, workLogs, teamMessages, attendance, leaveRequests, financeEntries] =
+  const [employees, companies, contacts, deals, tasks, threads, activities, coldCalls, leads, followUps, workLogs, bdWork, teamMessages, financeEntries] =
     await Promise.all([
       db.employee.findMany({ orderBy: { createdAt: "desc" } }),
       db.company.findMany({ orderBy: { name: "asc" } }),
@@ -55,9 +53,8 @@ export async function loadWorkspace(employee: Employee) {
       db.lead.findMany({ where: filter, orderBy: { createdAt: "desc" } }),
       db.followUp.findMany({ where: filter, orderBy: { dueAt: "asc" } }),
       db.devWork.findMany({ where: filter, orderBy: { workedAt: "desc" } }),
+      db.bdWork.findMany({ where: filter, orderBy: { workedAt: "desc" } }),
       db.teamMessage.findMany({ orderBy: { createdAt: "asc" }, take: 300 }),
-      db.attendance.findMany({ where: hrFilter, orderBy: { day: "desc" } }),
-      db.leaveRequest.findMany({ where: hrFilter, orderBy: { createdAt: "desc" } }),
       db.financeEntry.findMany({ where: financeFilter, orderBy: { occurredAt: "desc" } }),
     ]);
 
@@ -89,9 +86,8 @@ export async function loadWorkspace(employee: Employee) {
       return hideLeadPii ? redactFollowUp(item) : item;
     }),
     workLogs: workLogs.map(asDevWork),
+    bdWork: bdWork.map(asBdWork),
     teamMessages: teamMessages.map(asTeamMessage),
-    attendance: attendance.map(asAttendance),
-    leaveRequests: leaveRequests.map(asLeaveRequest),
     financeEntries: financeEntries.map(asFinance),
     unreadChatCount: await unreadTeamChatCount(employee.id),
   };

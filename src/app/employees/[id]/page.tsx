@@ -39,8 +39,7 @@ export default function EmployeeProfilePage() {
             leads: [],
             followUps: [],
             workLogs: [],
-            attendance: [],
-            leaveRequests: [],
+            bdWork: [],
             financeEntries: [],
           },
     [employee, workFor],
@@ -160,6 +159,18 @@ export default function EmployeeProfilePage() {
               <div className="label">Calls today</div>
               <div className="value">{work.coldCalls.filter((call) => inWorkRange(call.calledAt, "today")).length}</div>
               <div className="trend">{work.coldCalls.length} total</div>
+            </Card>
+            <Card className="kpi">
+              <div className="label">Upwork today</div>
+              <div className="value">
+                {work.bdWork.filter((item) => item.platform === "upwork" && inWorkRange(item.workedAt, "today")).length}
+              </div>
+            </Card>
+            <Card className="kpi">
+              <div className="label">LinkedIn today</div>
+              <div className="value">
+                {work.bdWork.filter((item) => item.platform === "linkedin" && inWorkRange(item.workedAt, "today")).length}
+              </div>
             </Card>
             <Card className="kpi">
               <div className="label">Leads generated</div>

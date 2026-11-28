@@ -44,8 +44,7 @@ export const seed: CrmData = {
   leads: [],
   followUps: [],
   workLogs: [],
+  bdWork: [],
   teamMessages: [],
-  attendance: [],
-  leaveRequests: [],
   financeEntries: [],
 };

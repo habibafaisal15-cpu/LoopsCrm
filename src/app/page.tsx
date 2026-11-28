@@ -37,7 +37,7 @@ export default function DashboardPage() {
                   ? "Log today's websites, POS builds, discussions, ideas and extra work."
                   : isHr
                     ? "Update investment, earnings and revenue in PKR. Only admin can see the company totals."
-                    : "Your daily calls, leads and follow-up reminders."}
+                    : "Your daily calls, Upwork, LinkedIn, leads and follow-up reminders."}
           </p>
         </div>
         <time dateTime={new Date().toISOString()}>{longDate()}</time>

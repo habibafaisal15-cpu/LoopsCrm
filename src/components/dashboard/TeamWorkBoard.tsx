@@ -15,6 +15,8 @@ function taskDoneAt(task: { done: boolean; completedAt?: string; dueAt: string }
 function bdStats(employee: Employee, range: WorkRange, crm: ReturnType<typeof useCrm>) {
   const work = crm.workFor(employee.id);
   const calls = work.coldCalls.filter((call) => inWorkRange(call.calledAt, range)).length;
+  const upwork = work.bdWork.filter((item) => item.platform === "upwork" && inWorkRange(item.workedAt, range)).length;
+  const linkedin = work.bdWork.filter((item) => item.platform === "linkedin" && inWorkRange(item.workedAt, range)).length;
   const leads = work.leads.filter((lead) => inWorkRange(lead.createdAt, range)).length;
   const followUps = work.followUps.filter((item) => inWorkRange(item.createdAt, range)).length;
   const clients = work.leads.filter(
@@ -24,7 +26,7 @@ function bdStats(employee: Employee, range: WorkRange, crm: ReturnType<typeof us
     const at = taskDoneAt(task);
     return Boolean(at && inWorkRange(at, range));
   }).length;
-  return { calls, leads, followUps, clients, tasksDone };
+  return { calls, upwork, linkedin, leads, followUps, clients, tasksDone };
 }
 
 function taskStats(employee: Employee, range: WorkRange, crm: ReturnType<typeof useCrm>) {
@@ -65,13 +67,15 @@ export function TeamWorkBoard({ compact = false }: { compact?: boolean }) {
       const row = bdStats(employee, range, crm);
       return {
         calls: sum.calls + row.calls,
+        upwork: sum.upwork + row.upwork,
+        linkedin: sum.linkedin + row.linkedin,
         leads: sum.leads + row.leads,
         followUps: sum.followUps + row.followUps,
         clients: sum.clients + row.clients,
         tasksDone: sum.tasksDone + row.tasksDone,
       };
     },
-    { calls: 0, leads: 0, followUps: 0, clients: 0, tasksDone: 0 },
+    { calls: 0, upwork: 0, linkedin: 0, leads: 0, followUps: 0, clients: 0, tasksDone: 0 },
   );
 
   const managerTasks = managers.reduce((sum, employee) => sum + taskStats(employee, range, crm), 0);
@@ -107,6 +111,14 @@ export function TeamWorkBoard({ compact = false }: { compact?: boolean }) {
         <Card className="kpi">
           <div className="label">BD calls {rangeLabel}</div>
           <div className="value">{totals.calls}</div>
+        </Card>
+        <Card className="kpi">
+          <div className="label">Upwork</div>
+          <div className="value">{totals.upwork}</div>
+        </Card>
+        <Card className="kpi">
+          <div className="label">LinkedIn</div>
+          <div className="value">{totals.linkedin}</div>
         </Card>
         <Card className="kpi">
           <div className="label">Leads generated</div>
@@ -146,6 +158,8 @@ export function TeamWorkBoard({ compact = false }: { compact?: boolean }) {
                 <tr>
                   <th>Name</th>
                   <th>Calls</th>
+                  <th>Upwork</th>
+                  <th>LinkedIn</th>
                   <th>Leads</th>
                   <th>Follow-ups</th>
                   <th>Clients</th>
@@ -163,6 +177,8 @@ export function TeamWorkBoard({ compact = false }: { compact?: boolean }) {
                         </Link>
                       </td>
                       <td>{row.calls}</td>
+                      <td>{row.upwork}</td>
+                      <td>{row.linkedin}</td>
                       <td>{row.leads}</td>
                       <td>{row.followUps}</td>
                       <td>{row.clients}</td>

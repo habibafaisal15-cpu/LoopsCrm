@@ -25,9 +25,11 @@ const kpiIcons = {
 };
 
 export function KpiCards() {
-  const { visibleTasks, coldCalls, leads, followUps } = useCrm();
+  const { visibleTasks, coldCalls, leads, followUps, bdWork } = useCrm();
   const due = visibleTasks.filter((task) => !task.done);
   const callsToday = coldCalls.filter((call) => new Date(call.calledAt).toDateString() === new Date().toDateString()).length;
+  const upworkToday = bdWork.filter((item) => item.platform === "upwork" && new Date(item.workedAt).toDateString() === new Date().toDateString()).length;
+  const linkedinToday = bdWork.filter((item) => item.platform === "linkedin" && new Date(item.workedAt).toDateString() === new Date().toDateString()).length;
   const openFollowUps = followUps.filter((item) => item.outcome === "pending").length;
   const openLeads = leads.filter((lead) => lead.status === "open" || lead.status === "following").length;
   const clients = leads.filter((lead) => lead.status === "client").length;
@@ -39,6 +41,8 @@ export function KpiCards() {
 
   const items = [
     { key: "calls", label: "Calls today", value: callsToday, icon: kpiIcons.contacts, tone: "blue", trend: `${coldCalls.length} logged in total` },
+    { key: "upwork", label: "Upwork today", value: upworkToday, icon: Code2, tone: "gold", trend: `${bdWork.filter((item) => item.platform === "upwork").length} logged in total` },
+    { key: "linkedin", label: "LinkedIn today", value: linkedinToday, icon: MessageSquare, tone: "purple", trend: `${bdWork.filter((item) => item.platform === "linkedin").length} logged in total` },
     { key: "leads", label: "Active leads", value: openLeads, icon: kpiIcons.companies, tone: "purple", trend: `${clients} closed clients` },
     { key: "follow", label: "Follow-ups open", value: openFollowUps, icon: Handshake, tone: "gold", trend: `${leads.filter((lead) => lead.status === "wasted").length} wasted` },
     { key: "tasks", label: "Tasks Due", value: due.length, icon: kpiIcons.tasks, tone: "peach", trend: `${dueToday} today`, muted: true },

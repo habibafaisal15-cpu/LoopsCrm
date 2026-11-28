@@ -12,13 +12,10 @@ import type {
   DevWorkItem,
   DevWorkKind,
   TeamChatMessage,
-  AttendanceItem,
-  AttendanceStatus,
+  BdPlatform,
+  BdWorkItem,
   FinanceEntry,
   FinanceKind,
-  LeaveKind,
-  LeaveRequestItem,
-  LeaveStatus,
   FollowUpItem,
   FollowUpOutcome,
   Lead,
@@ -291,47 +288,21 @@ export function asTeamMessage(row: {
   };
 }
 
-export function asAttendance(row: {
+export function asBdWork(row: {
   id: string;
-  day: string;
-  status: string;
-  notes: string;
+  platform: string;
+  title: string;
+  details: string;
+  workedAt: Date;
   ownerId: string;
-  createdAt: Date;
-}): AttendanceItem {
+}): BdWorkItem {
   return {
     id: row.id,
-    day: row.day,
-    status: row.status as AttendanceStatus,
-    notes: row.notes,
+    platform: row.platform as BdPlatform,
+    title: row.title,
+    details: row.details,
+    workedAt: row.workedAt.toISOString(),
     ownerId: row.ownerId,
-    createdAt: row.createdAt.toISOString(),
-  };
-}
-
-export function asLeaveRequest(row: {
-  id: string;
-  ownerId: string;
-  startDate: string;
-  endDate: string;
-  kind: string;
-  reason: string;
-  status: string;
-  reviewNote: string;
-  reviewedBy: string | null;
-  createdAt: Date;
-}): LeaveRequestItem {
-  return {
-    id: row.id,
-    ownerId: row.ownerId,
-    startDate: row.startDate,
-    endDate: row.endDate,
-    kind: row.kind as LeaveKind,
-    reason: row.reason,
-    status: row.status as LeaveStatus,
-    reviewNote: row.reviewNote,
-    reviewedBy: row.reviewedBy ?? undefined,
-    createdAt: row.createdAt.toISOString(),
   };
 }
 

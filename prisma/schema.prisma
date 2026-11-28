@@ -32,6 +32,7 @@ model Employee {
   leads        Lead[]
   followUps     FollowUp[]
   workLogs      DevWork[]
+  bdWork        BdWork[]
   teamMessages  TeamMessage[]
   attendance    Attendance[]
   leaveRequests LeaveRequest[]
@@ -176,6 +177,17 @@ model DevWork {
   title     String
   details   String   @default("")
   ownerId   String
+  owner     Employee @relation(fields: [ownerId], references: [id])
+}
+
+model BdWork {
+  id        String   @id
+  platform  String
+  title     String
+  details   String   @default("")
+  workedAt  DateTime
+  ownerId   String
+  createdAt DateTime @default(now())
   owner     Employee @relation(fields: [ownerId], references: [id])
 }
 

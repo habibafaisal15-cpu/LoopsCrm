@@ -99,6 +99,7 @@ export async function deleteEmployeesAndWork(ids: string[]) {
     db.message.deleteMany({ where: { thread: { ownerId: { in: ids } } } }),
     db.thread.deleteMany({ where: { ownerId: { in: ids } } }),
     db.financeEntry.deleteMany({ where: { ownerId: { in: ids } } }),
+    db.bdWork.deleteMany({ where: { ownerId: { in: ids } } }),
     db.attendance.deleteMany({ where: { ownerId: { in: ids } } }),
     db.leaveRequest.deleteMany({ where: { ownerId: { in: ids } } }),
     db.teamMessage.deleteMany({ where: { senderId: { in: ids } } }),

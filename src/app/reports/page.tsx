@@ -83,7 +83,7 @@ export default function ReportsPage() {
                       <strong>{employee.name}</strong>
                       <span>
                         {employee.role === "sales"
-                          ? `${work.coldCalls.filter((call) => inWorkRange(call.calledAt, "today")).length} calls today · ${work.leads.filter((lead) => inWorkRange(lead.createdAt, "today")).length} leads · ${work.leads.filter((l) => l.status === "client").length} clients`
+                          ? `${work.coldCalls.filter((call) => inWorkRange(call.calledAt, "today")).length} calls · ${work.bdWork.filter((item) => item.platform === "upwork" && inWorkRange(item.workedAt, "today")).length} Upwork · ${work.bdWork.filter((item) => item.platform === "linkedin" && inWorkRange(item.workedAt, "today")).length} LinkedIn · ${work.leads.filter((lead) => inWorkRange(lead.createdAt, "today")).length} leads · ${work.leads.filter((l) => l.status === "client").length} clients`
                           : employee.role === "developer"
                             ? `${work.workLogs.filter((item) => inWorkRange(item.workedAt, "today")).length} work today · ${work.workLogs.length} total`
                             : `${work.deals.length} deals · ${work.contacts.length} contacts · ${formatCurrency(employeeWon)} won`}

@@ -26,13 +26,10 @@ import type {
   FollowUpOutcome,
   Lead,
   LeadStatus,
-  AttendanceItem,
-  AttendanceStatus,
+  BdPlatform,
+  BdWorkItem,
   FinanceEntry,
   FinanceKind,
-  LeaveKind,
-  LeaveRequestItem,
-  LeaveStatus,
   TaskItem,
   TeamChatMessage,
   TaskType,
@@ -56,7 +53,6 @@ interface CrmContextValue extends CrmData {
   canSeeAllWork: boolean;
   canSeeLeadDetails: boolean;
   canAssignWork: boolean;
-  canManageHr: boolean;
   canSeeFinance: boolean;
   canAddFinance: boolean;
   visibleContacts: Contact[];
@@ -68,9 +64,8 @@ interface CrmContextValue extends CrmData {
   leads: Lead[];
   followUps: FollowUpItem[];
   workLogs: DevWorkItem[];
+  bdWork: BdWorkItem[];
   teamMessages: TeamChatMessage[];
-  attendance: AttendanceItem[];
-  leaveRequests: LeaveRequestItem[];
   financeEntries: FinanceEntry[];
   unreadChatCount: number;
   isDeveloper: boolean;
@@ -88,8 +83,7 @@ interface CrmContextValue extends CrmData {
     leads: Lead[];
     followUps: FollowUpItem[];
     workLogs: DevWorkItem[];
-    attendance: AttendanceItem[];
-    leaveRequests: LeaveRequestItem[];
+    bdWork: BdWorkItem[];
     financeEntries: FinanceEntry[];
   };
   refresh: () => Promise<void>;
@@ -146,22 +140,12 @@ interface CrmContextValue extends CrmData {
     details?: string;
     workedAt?: string;
   }) => Promise<void>;
-  markAttendance: (input: {
-    ownerId?: string;
-    day?: string;
-    status: AttendanceStatus;
-    notes?: string;
+  logBdWork: (input: {
+    platform: BdPlatform;
+    title: string;
+    details?: string;
+    workedAt?: string;
   }) => Promise<void>;
-  requestLeave: (input: {
-    startDate: string;
-    endDate: string;
-    kind: LeaveKind;
-    reason: string;
-  }) => Promise<void>;
-  reviewLeave: (
-    id: string,
-    input: { status: Exclude<LeaveStatus, "pending">; reviewNote?: string },
-  ) => Promise<void>;
   addFinanceEntry: (input: {
     kind: FinanceKind;
     title: string;
@@ -263,9 +247,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
   const leads = data?.leads ?? [];
   const followUps = data?.followUps ?? [];
   const workLogs = data?.workLogs ?? [];
+  const bdWork = data?.bdWork ?? [];
   const teamMessages = data?.teamMessages ?? [];
-  const attendance = data?.attendance ?? [];
-  const leaveRequests = data?.leaveRequests ?? [];
   const financeEntries = data?.financeEntries ?? [];
   const unreadChatCount = data?.unreadChatCount ?? 0;
 
@@ -273,7 +256,6 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     const isAdmin = currentEmployee.role === "admin";
     const canSeeAll = currentEmployee.role === "admin" || currentEmployee.role === "manager";
     const canSeeLeadDetails = currentEmployee.role === "admin" || currentEmployee.role === "sales";
-    const manageHr = currentEmployee.role === "admin" || currentEmployee.role === "manager";
     const addFinance = isAdmin || currentEmployee.role === "hr";
 
     return {
@@ -288,9 +270,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       leads,
       followUps,
       workLogs,
+      bdWork,
       teamMessages,
-      attendance,
-      leaveRequests,
       financeEntries,
       unreadChatCount,
       profile: {
@@ -308,7 +289,6 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       canSeeAllWork: canSeeAll,
       canSeeLeadDetails,
       canAssignWork: isAdmin,
-      canManageHr: manageHr,
       canSeeFinance: isAdmin,
       canAddFinance: addFinance,
       isDeveloper: currentEmployee.role === "developer",
@@ -331,8 +311,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         leads: owned(leads, employeeId),
         followUps: owned(followUps, employeeId),
         workLogs: owned(workLogs, employeeId),
-        attendance: owned(attendance, employeeId),
-        leaveRequests: owned(leaveRequests, employeeId),
+        bdWork: owned(bdWork, employeeId),
         financeEntries: owned(financeEntries, employeeId),
       }),
       refresh,
@@ -370,12 +349,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       updateLeadStatus: (id, status, notes) =>
         run(() => api(`/api/leads/${id}`, { method: "PATCH", body: JSON.stringify({ status, notes }) })),
       logWork: (input) => run(() => api("/api/work", { method: "POST", body: JSON.stringify(input) })),
-      markAttendance: (input) =>
-        run(() => api("/api/hr/attendance", { method: "POST", body: JSON.stringify(input) })),
-      requestLeave: (input) =>
-        run(() => api("/api/hr/leave", { method: "POST", body: JSON.stringify(input) })),
-      reviewLeave: (id, input) =>
-        run(() => api(`/api/hr/leave/${id}`, { method: "PATCH", body: JSON.stringify(input) })),
+      logBdWork: (input) => run(() => api("/api/bd-work", { method: "POST", body: JSON.stringify(input) })),
       addFinanceEntry: (input) =>
         run(() => api("/api/finance", { method: "POST", body: JSON.stringify(input) })),
       updateFinanceEntry: (id, input) =>
@@ -388,9 +362,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     followUps,
     leads,
     workLogs,
+    bdWork,
     teamMessages,
-    attendance,
-    leaveRequests,
     financeEntries,
     unreadChatCount,
     refreshChat,
