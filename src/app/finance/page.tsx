@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { FINANCE_KINDS, type FinanceKind } from "@/data/types";
 import { useCrm } from "@/context/CrmContext";
-import { Button, Card, Field, Modal, PageHeader, RoleBadge } from "@/components/ui";
+import { FinanceOverview } from "@/components/finance/FinanceOverview";
+import { Button, Card, Field, Modal, PageHeader } from "@/components/ui";
 import { dateKey, formatDate, formatPkr } from "@/lib/utils";
 
 const emptyForm = {
@@ -15,10 +16,6 @@ const emptyForm = {
   occurredAt: dateKey(),
   ownerId: "",
 };
-
-function sumKind(rows: { kind: FinanceKind; amount: number }[], kind: FinanceKind) {
-  return rows.filter((item) => item.kind === kind).reduce((sum, item) => sum + item.amount, 0);
-}
 
 export default function FinancePage() {
   const {
@@ -45,32 +42,10 @@ export default function FinancePage() {
     });
   }, [financeEntries, kindFilter, personFilter, canSeeFinance]);
 
-  const revenue = sumKind(rows, "revenue");
-  const earning = sumKind(rows, "earning");
-  const investment = sumKind(rows, "investment");
-  const expense = sumKind(rows, "expense");
-  const budget = sumKind(rows, "budget");
-  const net = revenue + earning - expense;
-
   const people = useMemo(
     () => employees.filter((employee) => employee.status === "active"),
     [employees],
   );
-
-  const byPerson = useMemo(() => {
-    if (!canSeeFinance) return [];
-    return people
-      .map((employee) => {
-        const theirs = financeEntries.filter((item) => item.ownerId === employee.id);
-        return {
-          employee,
-          count: theirs.length,
-          revenue: sumKind(theirs, "revenue") + sumKind(theirs, "earning"),
-          expense: sumKind(theirs, "expense"),
-        };
-      })
-      .filter((row) => row.count > 0);
-  }, [canSeeFinance, people, financeEntries]);
 
   function closeModal() {
     setOpen(false);
@@ -97,7 +72,7 @@ export default function FinancePage() {
     return (
       <PageHeader
         title="Finance"
-        subtitle="Only HR can update finances. Admin is the only person who can see them."
+        subtitle="HR adds company finances. Admin sees where money was used, how much came in, and how much went out."
       />
     );
   }
@@ -108,8 +83,8 @@ export default function FinancePage() {
         title="Finance"
         subtitle={
           canSeeFinance
-            ? "Company finances in PKR. HR logs the numbers; only you can see the full picture."
-            : "Log investment, earnings and revenue in PKR. Admin is the only person who sees the company totals."
+            ? "HR adds the numbers. You see where money was used, how much came in, and how much went out."
+            : "Add where money was used, what came in, and what went out. Admin sees the full company picture."
         }
         action={
           canAddFinance ? (
@@ -121,31 +96,11 @@ export default function FinancePage() {
         }
       />
 
-      {canSeeFinance ? (
-        <div className="kpi-row">
-          <Card className="kpi">
-            <div className="label">Revenue</div>
-            <div className="value">{formatPkr(revenue)}</div>
-          </Card>
-          <Card className="kpi">
-            <div className="label">Earnings</div>
-            <div className="value">{formatPkr(earning)}</div>
-          </Card>
-          <Card className="kpi">
-            <div className="label">Investment</div>
-            <div className="value">{formatPkr(investment)}</div>
-          </Card>
-          <Card className="kpi">
-            <div className="label">Expenses</div>
-            <div className="value">{formatPkr(expense)}</div>
-            <div className="trend">Budget {formatPkr(budget)} · Net {formatPkr(net)}</div>
-          </Card>
-        </div>
-      ) : null}
+      {canSeeFinance ? <FinanceOverview /> : null}
 
       <Card>
         <div className="card-head">
-          <h2>{canSeeFinance ? "All entries" : "Saved for admin"}</h2>
+          <h2>{canSeeFinance ? "Every entry" : "Saved for admin"}</h2>
           {canSeeFinance ? (
             <div className="toolbar">
               <select value={kindFilter} onChange={(event) => setKindFilter(event.target.value)}>
@@ -221,35 +176,12 @@ export default function FinancePage() {
           </div>
         ) : (
           <p className="empty-note">
-            {canSeeFinance ? "No finance entries yet." : "Add investment, earnings or revenue. Admin will see the amounts."}
+            {canSeeFinance
+              ? "No finance entries yet. When HR adds them, they show up here."
+              : "Add where money was used, earnings, or revenue. Admin will see the amounts."}
           </p>
         )}
       </Card>
-
-      {canSeeFinance && byPerson.length ? (
-        <Card>
-          <div className="card-head">
-            <h2>By person</h2>
-          </div>
-          <div className="list">
-            {byPerson.map((row) => (
-              <div className="list-row" key={row.employee.id}>
-                <div className="copy">
-                  <strong>{row.employee.name}</strong>
-                  <span>
-                    {row.count} {row.count === 1 ? "entry" : "entries"}
-                  </span>
-                </div>
-                <div className="toolbar">
-                  <RoleBadge role={row.employee.role} />
-                  <span className="lead-badge revenue">In {formatPkr(row.revenue)}</span>
-                  <span className="lead-badge expense">Out {formatPkr(row.expense)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      ) : null}
 
       <Modal
         open={open}
@@ -296,12 +228,14 @@ export default function FinancePage() {
               onChange={(event) => setForm({ ...form, occurredAt: event.target.value })}
             />
           </Field>
-          <Field label="Title">
+          <Field label="Where / what">
             <input
               required
               value={form.title}
               onChange={(event) => setForm({ ...form, title: event.target.value })}
-              placeholder="Investment received, monthly revenue..."
+              placeholder={
+                form.kind === "expense" ? "Office rent, salaries, ads..." : "Investment received, monthly revenue..."
+              }
             />
           </Field>
           <Field label="Amount (PKR)">

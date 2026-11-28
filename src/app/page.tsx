@@ -12,12 +12,13 @@ import {
 import { TeamWorkBoard } from "@/components/dashboard/TeamWorkBoard";
 import { greetingFor, inWorkRange, longDate } from "@/lib/utils";
 import { Card } from "@/components/ui";
+import { FinanceOverview } from "@/components/finance/FinanceOverview";
 import Link from "next/link";
 import { DEV_WORK_KINDS } from "@/data/types";
 import { formatDateTime } from "@/lib/utils";
 
 export default function DashboardPage() {
-  const { profile, canSeeAllWork, canSeeLeadDetails, isDeveloper, workLogs, currentEmployee } = useCrm();
+  const { profile, canSeeAllWork, canSeeFinance, canSeeLeadDetails, isDeveloper, workLogs, currentEmployee } = useCrm();
   const isHr = currentEmployee.role === "hr";
   const today = workLogs.filter((item) => inWorkRange(item.workedAt, "today"));
 
@@ -32,11 +33,11 @@ export default function DashboardPage() {
             {canSeeAllWork && !canSeeLeadDetails
               ? "Team scoreboard only — who made how many calls, leads and follow-ups. No names or numbers."
               : canSeeAllWork
-                ? "Team daily work plus every lead and phone number."
+                ? "Team daily work, every lead, and company finances: what came in, what went out, and where it was used."
                 : isDeveloper
                   ? "Log today's websites, POS builds, discussions, ideas and extra work."
                   : isHr
-                    ? "Update investment, earnings and revenue in PKR. Only admin can see the company totals."
+                    ? "Add investment, earnings, revenue and expenses in PKR. Admin sees where money was used, how much came in, and how much went out."
                     : "Your daily calls, Upwork, LinkedIn, leads and follow-up reminders."}
           </p>
         </div>
@@ -44,6 +45,12 @@ export default function DashboardPage() {
       </div>
 
       {canSeeAllWork ? <TeamWorkBoard compact /> : null}
+
+      {canSeeFinance ? (
+        <div className="stack" style={{ marginTop: 24 }}>
+          <FinanceOverview compact />
+        </div>
+      ) : null}
 
       {canSeeAllWork && !canSeeLeadDetails ? (
         <div className="stack" style={{ marginTop: 24 }}>
@@ -105,7 +112,7 @@ export default function DashboardPage() {
               </Link>
             </div>
             <p className="empty-note">
-              Log how much investment came in, what was earned, and the revenue. Admin sees the totals.
+              Add where money was used, what came in, and what went out. Admin sees the full company picture.
             </p>
           </Card>
           <UpcomingTasks />

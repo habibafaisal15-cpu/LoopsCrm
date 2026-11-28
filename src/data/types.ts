@@ -21,9 +21,9 @@ export const PIPELINE_STAGES: { id: DealStage; label: string }[] = [
 ];
 
 export const EMPLOYEE_ROLES: { id: EmployeeRole; label: string; description: string }[] = [
-  { id: "admin", label: "Admin", description: "See every lead and phone number, add employees, and review all work" },
+  { id: "admin", label: "Admin", description: "See every lead, add employees, and see company finances: in, out, and where money was used" },
   { id: "manager", label: "Manager", description: "See team counts and log daily tasks. Admin sees tasks you mark done." },
-  { id: "hr", label: "HR", description: "Log and update company finances in PKR. Only admin can see the totals." },
+  { id: "hr", label: "HR", description: "Add company finances in PKR. Admin sees where money was used, how much came in, and how much went out." },
   { id: "sales", label: "Business Developer", description: "Cold calls, Upwork, LinkedIn, leads, follow-ups, clients and your own tasks" },
   { id: "developer", label: "Developer", description: "Log websites, POS builds, discussions, ideas and daily tasks" },
   { id: "support", label: "Support", description: "Own conversations and customer tasks" },
