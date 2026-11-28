@@ -105,17 +105,6 @@ export function dateKey(value: string | Date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-export function eachDateKey(start: string, end: string) {
-  const keys: string[] = [];
-  const cursor = new Date(`${start}T00:00:00`);
-  const last = new Date(`${end}T00:00:00`);
-  while (cursor <= last) {
-    keys.push(dateKey(cursor));
-    cursor.setDate(cursor.getDate() + 1);
-  }
-  return keys;
-}
-
 export type WorkRange = "today" | "week" | "all";
 
 export function inWorkRange(value: string | Date, range: WorkRange) {

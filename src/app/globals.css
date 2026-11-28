@@ -1315,18 +1315,6 @@ a {
 .lead-badge.discussion { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.idea { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 .lead-badge.additional { background: var(--surface-2); color: var(--muted); }
-.lead-badge.present,
-.lead-badge.remote,
-.lead-badge.approved { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
-.lead-badge.late,
-.lead-badge.pending,
-.lead-badge.casual { background: color-mix(in srgb, var(--brand) 16%, var(--surface)); color: var(--brand); }
-.lead-badge.leave,
-.lead-badge.annual,
-.lead-badge.sick { background: var(--brand-soft); color: var(--brand); }
-.lead-badge.absent,
-.lead-badge.rejected,
-.lead-badge.unpaid { background: var(--danger-soft); color: var(--danger); }
 .lead-badge.upwork { background: color-mix(in srgb, var(--success) 16%, var(--surface)); color: var(--success); }
 .lead-badge.linkedin { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); color: var(--brand); }
 .lead-badge.revenue,

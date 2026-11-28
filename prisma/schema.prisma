@@ -34,8 +34,6 @@ model Employee {
   workLogs      DevWork[]
   bdWork        BdWork[]
   teamMessages  TeamMessage[]
-  attendance    Attendance[]
-  leaveRequests LeaveRequest[]
   financeEntries FinanceEntry[]
 }
 
@@ -198,32 +196,6 @@ model TeamMessage {
   senderName String
   createdAt  DateTime @default(now())
   sender     Employee @relation(fields: [senderId], references: [id])
-}
-
-model Attendance {
-  id        String   @id
-  day       String
-  status    String
-  notes     String   @default("")
-  ownerId   String
-  createdAt DateTime @default(now())
-  owner     Employee @relation(fields: [ownerId], references: [id])
-
-  @@unique([ownerId, day])
-}
-
-model LeaveRequest {
-  id         String   @id
-  ownerId    String
-  startDate  String
-  endDate    String
-  kind       String
-  reason     String
-  status     String   @default("pending")
-  reviewNote String   @default("")
-  reviewedBy String?
-  createdAt  DateTime @default(now())
-  owner      Employee @relation(fields: [ownerId], references: [id])
 }
 
 model FinanceEntry {
