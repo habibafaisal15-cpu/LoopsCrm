@@ -58,6 +58,7 @@ interface CrmContextValue extends CrmData {
   canAssignWork: boolean;
   canManageHr: boolean;
   canSeeFinance: boolean;
+  canAddFinance: boolean;
   visibleContacts: Contact[];
   visibleDeals: Deal[];
   visibleTasks: TaskItem[];
@@ -169,6 +170,16 @@ interface CrmContextValue extends CrmData {
     occurredAt?: string;
     ownerId?: string;
   }) => Promise<void>;
+  updateFinanceEntry: (
+    id: string,
+    input: {
+      kind?: FinanceKind;
+      title?: string;
+      amount?: number;
+      notes?: string;
+      occurredAt?: string;
+    },
+  ) => Promise<void>;
   deleteFinanceEntry: (id: string) => Promise<void>;
 }
 
@@ -262,10 +273,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
     const isAdmin = currentEmployee.role === "admin";
     const canSeeAll = currentEmployee.role === "admin" || currentEmployee.role === "manager";
     const canSeeLeadDetails = currentEmployee.role === "admin" || currentEmployee.role === "sales";
-    const manageHr =
-      currentEmployee.role === "admin" ||
-      currentEmployee.role === "hr" ||
-      currentEmployee.role === "manager";
+    const manageHr = currentEmployee.role === "admin" || currentEmployee.role === "manager";
+    const addFinance = isAdmin || currentEmployee.role === "hr";
 
     return {
       employees,
@@ -301,6 +310,7 @@ export function CrmProvider({ children }: { children: ReactNode }) {
       canAssignWork: isAdmin,
       canManageHr: manageHr,
       canSeeFinance: isAdmin,
+      canAddFinance: addFinance,
       isDeveloper: currentEmployee.role === "developer",
       isSales: currentEmployee.role === "sales",
       visibleContacts: contacts,
@@ -368,6 +378,8 @@ export function CrmProvider({ children }: { children: ReactNode }) {
         run(() => api(`/api/hr/leave/${id}`, { method: "PATCH", body: JSON.stringify(input) })),
       addFinanceEntry: (input) =>
         run(() => api("/api/finance", { method: "POST", body: JSON.stringify(input) })),
+      updateFinanceEntry: (id, input) =>
+        run(() => api(`/api/finance/${id}`, { method: "PATCH", body: JSON.stringify(input) })),
       deleteFinanceEntry: (id) => run(() => api(`/api/finance/${id}`, { method: "DELETE" })),
     };
   }, [

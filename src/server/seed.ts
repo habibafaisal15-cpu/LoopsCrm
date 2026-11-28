@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { seed } from "../data/seed";
+import { HR_ID, seed } from "../data/seed";
 import { db } from "./db";
 import { uid } from "../lib/utils";
 
@@ -36,6 +36,45 @@ export async function ensureSeeded() {
   });
 
   await removeDemoTeamAccounts();
+  await ensureHrAccount();
+}
+
+async function ensureHrAccount() {
+  const existing = await db.employee.findFirst({
+    where: { OR: [{ id: HR_ID }, { email: "hr@loopscrm.com" }] },
+  });
+  if (existing) {
+    await db.employee.update({
+      where: { id: existing.id },
+      data: {
+        name: "HR",
+        greetingName: "HR",
+        email: "hr@loopscrm.com",
+        role: "hr",
+        title: "HR",
+        department: "HR",
+        status: "active",
+      },
+    });
+    return;
+  }
+
+  await db.employee.create({
+    data: {
+      id: HR_ID,
+      name: "HR",
+      greetingName: "HR",
+      email: "hr@loopscrm.com",
+      passwordHash: await bcrypt.hash(DEFAULT_PASSWORD, 10),
+      phone: "",
+      role: "hr",
+      title: "HR",
+      department: "HR",
+      joinedAt: new Date("2024-01-08"),
+      bio: "",
+      status: "active",
+    },
+  });
 }
 
 async function removeDemoTeamAccounts() {

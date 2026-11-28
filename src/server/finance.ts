@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { canSeeFinance } from "./auth";
+import { canAddFinance, canSeeFinance } from "./auth";
 import { logActivity } from "./crm";
 import { nextId } from "./seed";
 import { asFinance } from "./serialize";
@@ -13,7 +13,7 @@ function parseAmount(value: unknown) {
 
 function parseKind(value: unknown): FinanceKind {
   const kind = FINANCE_KINDS.find((item) => item.id === value)?.id;
-  if (!kind) throw new Error("Pick revenue, investment, expense or budget");
+  if (!kind) throw new Error("Pick revenue, earnings, investment, expense or budget");
   return kind;
 }
 
@@ -35,6 +35,7 @@ export async function addFinanceEntry(
     ownerId?: string;
   },
 ) {
+  if (!canAddFinance(actor.role)) throw new Error("Only HR or admin can add finance entries");
   const title = input.title?.trim();
   if (!title) throw new Error("Enter a title");
   const ownerId = canSeeFinance(actor.role) && input.ownerId ? input.ownerId : actor.id;
@@ -61,10 +62,54 @@ export async function addFinanceEntry(
   return asFinance(row);
 }
 
-export async function deleteFinanceEntry(actor: Employee, id: string) {
-  if (!canSeeFinance(actor.role)) throw new Error("Only admin can remove finance entries");
+export async function updateFinanceEntry(
+  actor: Employee,
+  id: string,
+  input: {
+    kind?: FinanceKind;
+    title?: string;
+    amount?: number;
+    notes?: string;
+    occurredAt?: string;
+  },
+) {
   const current = await db.financeEntry.findUnique({ where: { id } });
   if (!current) throw new Error("Finance entry not found");
+  const own = current.ownerId === actor.id;
+  if (!canSeeFinance(actor.role) && !(canAddFinance(actor.role) && own)) {
+    throw new Error("You can only update your own finance entries");
+  }
+
+  const title = input.title !== undefined ? input.title.trim() : current.title;
+  if (!title) throw new Error("Enter a title");
+
+  const row = await db.financeEntry.update({
+    where: { id },
+    data: {
+      kind: input.kind ? parseKind(input.kind) : undefined,
+      title,
+      amount: input.amount !== undefined ? parseAmount(input.amount) : undefined,
+      notes: input.notes !== undefined ? input.notes.trim() : undefined,
+      occurredAt: input.occurredAt ? parseDate(input.occurredAt) : undefined,
+    },
+  });
+
+  await logActivity({
+    type: "work",
+    text: `${actor.greetingName} updated ${row.kind} ${title}`,
+    ownerId: row.ownerId,
+  });
+
+  return asFinance(row);
+}
+
+export async function deleteFinanceEntry(actor: Employee, id: string) {
+  const current = await db.financeEntry.findUnique({ where: { id } });
+  if (!current) throw new Error("Finance entry not found");
+  const own = current.ownerId === actor.id;
+  if (!canSeeFinance(actor.role) && !(canAddFinance(actor.role) && own)) {
+    throw new Error("Only admin can remove other finance entries");
+  }
   await db.financeEntry.delete({ where: { id } });
   return { id };
 }

@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { EMPLOYEE_ROLES, type EmployeeRole } from "@/data/types";
 import { useCrm } from "@/context/CrmContext";
 import { Avatar, Button, Card, Field, Modal, PageHeader, RoleBadge } from "@/components/ui";
-import { dateKey, formatCurrency, inWorkRange } from "@/lib/utils";
+import { formatCurrency, inWorkRange } from "@/lib/utils";
 
 export default function EmployeesPage() {
   const { employees, workFor, addEmployee, isAdmin } = useCrm();
@@ -118,11 +118,9 @@ export default function EmployeesPage() {
                     </>
                   ) : employee.role === "hr" ? (
                     <>
-                      <span className="chip">{employee.department || "HR"}</span>
+                      <span className="chip">Finance</span>
                       <span className="chip">
-                        {work.attendance.some((item) => item.day === dateKey())
-                          ? "Checked in"
-                          : "No check-in yet"}
+                        {work.financeEntries.length} {work.financeEntries.length === 1 ? "entry" : "entries"}
                       </span>
                     </>
                   ) : employee.role === "manager" ? (

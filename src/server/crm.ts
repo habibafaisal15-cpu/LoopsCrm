@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { canAssignWork, canManageHr, canSeeAllWork, canSeeFinance, canSeeLeadDetails, hashPassword } from "./auth";
+import { canAddFinance, canAssignWork, canManageHr, canSeeAllWork, canSeeFinance, canSeeLeadDetails, hashPassword } from "./auth";
 import {
   asActivity,
   asColdCall,
@@ -30,7 +30,11 @@ function ownerFilter(employee: Employee) {
 export async function loadWorkspace(employee: Employee) {
   const filter = ownerFilter(employee);
   const hrFilter = canManageHr(employee.role) ? {} : { ownerId: employee.id };
-  const financeFilter = canSeeFinance(employee.role) ? {} : { ownerId: employee.id };
+  const financeFilter = canSeeFinance(employee.role)
+    ? {}
+    : canAddFinance(employee.role)
+      ? { ownerId: employee.id }
+      : { id: "__none__" };
   const [employees, companies, contacts, deals, tasks, threads, activities, coldCalls, leads, followUps, workLogs, teamMessages, attendance, leaveRequests, financeEntries] =
     await Promise.all([
       db.employee.findMany({ orderBy: { createdAt: "desc" } }),

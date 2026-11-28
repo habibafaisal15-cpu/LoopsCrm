@@ -36,7 +36,7 @@ export default function DashboardPage() {
                 : isDeveloper
                   ? "Log today's websites, POS builds, discussions, ideas and extra work."
                   : isHr
-                    ? "Check attendance, review leave, and keep the people roster current."
+                    ? "Update investment, earnings and revenue in PKR. Only admin can see the company totals."
                     : "Your daily calls, leads and follow-up reminders."}
           </p>
         </div>
@@ -99,13 +99,13 @@ export default function DashboardPage() {
         <div className="stack" style={{ marginTop: 24 }}>
           <Card>
             <div className="card-head">
-              <h2>HR desk</h2>
-              <Link href="/hr" className="muted-link">
-                Open HR
+              <h2>Finance updates</h2>
+              <Link href="/finance" className="muted-link">
+                Open finance
               </Link>
             </div>
             <p className="empty-note">
-              Mark today's attendance, approve leave requests, and see who is in.
+              Log how much investment came in, what was earned, and the revenue. Admin sees the totals.
             </p>
           </Card>
           <UpcomingTasks />

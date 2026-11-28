@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import {
   ATTENDANCE_STATUSES,
@@ -14,6 +15,7 @@ import { Avatar, Button, Card, Field, Modal, PageHeader, RoleBadge } from "@/com
 import { dateKey, formatDate } from "@/lib/utils";
 
 export default function HrPage() {
+  const router = useRouter();
   const {
     employees,
     attendance,
@@ -26,6 +28,7 @@ export default function HrPage() {
     employeeById,
   } = useCrm();
   const today = dateKey();
+
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [form, setForm] = useState({
     startDate: today,
@@ -33,6 +36,10 @@ export default function HrPage() {
     kind: "casual" as LeaveKind,
     reason: "",
   });
+
+  useEffect(() => {
+    if (currentEmployee.role === "hr") router.replace("/finance");
+  }, [currentEmployee.role, router]);
 
   const activePeople = useMemo(
     () => employees.filter((employee) => employee.status === "active"),
@@ -53,14 +60,16 @@ export default function HrPage() {
   const onLeave = todayRows.filter((item) => item.status === "leave").length;
   const unmarked = canManageHr ? Math.max(activePeople.length - todayRows.length, 0) : 0;
 
+  if (currentEmployee.role === "hr") return null;
+
   return (
     <>
       <PageHeader
-        title="HR"
+        title="Attendance"
         subtitle={
           canManageHr
             ? "Attendance, leave requests, and the people roster."
-            : "Check in for today and send leave requests. Admin and HR will review them."
+            : "Check in for today and send leave requests. Admin or a manager will review them."
         }
         action={
           <Button onClick={() => setLeaveOpen(true)}>

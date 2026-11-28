@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { FINANCE_KINDS, type FinanceKind } from "@/data/types";
 import { useCrm } from "@/context/CrmContext";
 import { Button, Card, Field, Modal, PageHeader, RoleBadge } from "@/components/ui";
-import { dateKey, formatCurrency, formatDate } from "@/lib/utils";
+import { dateKey, formatDate, formatPkr } from "@/lib/utils";
 
 const emptyForm = {
   kind: "revenue" as FinanceKind,
@@ -25,11 +25,14 @@ export default function FinancePage() {
     financeEntries,
     employees,
     canSeeFinance,
+    canAddFinance,
     addFinanceEntry,
+    updateFinanceEntry,
     deleteFinanceEntry,
     employeeById,
   } = useCrm();
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState("all");
   const [personFilter, setPersonFilter] = useState("all");
   const [form, setForm] = useState(emptyForm);
@@ -43,10 +46,11 @@ export default function FinancePage() {
   }, [financeEntries, kindFilter, personFilter, canSeeFinance]);
 
   const revenue = sumKind(rows, "revenue");
+  const earning = sumKind(rows, "earning");
   const investment = sumKind(rows, "investment");
   const expense = sumKind(rows, "expense");
   const budget = sumKind(rows, "budget");
-  const net = revenue - expense;
+  const net = revenue + earning - expense;
 
   const people = useMemo(
     () => employees.filter((employee) => employee.status === "active"),
@@ -61,12 +65,42 @@ export default function FinancePage() {
         return {
           employee,
           count: theirs.length,
-          revenue: sumKind(theirs, "revenue"),
+          revenue: sumKind(theirs, "revenue") + sumKind(theirs, "earning"),
           expense: sumKind(theirs, "expense"),
         };
       })
       .filter((row) => row.count > 0);
   }, [canSeeFinance, people, financeEntries]);
+
+  function closeModal() {
+    setOpen(false);
+    setEditingId(null);
+    setForm({ ...emptyForm, occurredAt: dateKey() });
+  }
+
+  function startEdit(id: string) {
+    const item = financeEntries.find((row) => row.id === id);
+    if (!item) return;
+    setEditingId(id);
+    setForm({
+      kind: item.kind,
+      title: item.title,
+      amount: String(item.amount),
+      notes: item.notes,
+      occurredAt: item.occurredAt.slice(0, 10),
+      ownerId: item.ownerId,
+    });
+    setOpen(true);
+  }
+
+  if (!canSeeFinance && !canAddFinance) {
+    return (
+      <PageHeader
+        title="Finance"
+        subtitle="Only HR can update finances. Admin is the only person who can see them."
+      />
+    );
+  }
 
   return (
     <>
@@ -74,14 +108,16 @@ export default function FinancePage() {
         title="Finance"
         subtitle={
           canSeeFinance
-            ? "Every revenue, investment, budget and expense the team logs."
-            : "Add revenue, investment, budget or expense from your side. Only admin can see the full company view."
+            ? "Company finances in PKR. HR logs the numbers; only you can see the full picture."
+            : "Log investment, earnings and revenue in PKR. Admin is the only person who sees the company totals."
         }
         action={
-          <Button onClick={() => setOpen(true)}>
-            <Plus size={16} />
-            Add entry
-          </Button>
+          canAddFinance ? (
+            <Button onClick={() => setOpen(true)}>
+              <Plus size={16} />
+              {canSeeFinance ? "Add entry" : "Update finances"}
+            </Button>
+          ) : null
         }
       />
 
@@ -89,27 +125,27 @@ export default function FinancePage() {
         <div className="kpi-row">
           <Card className="kpi">
             <div className="label">Revenue</div>
-            <div className="value">{formatCurrency(revenue)}</div>
+            <div className="value">{formatPkr(revenue)}</div>
+          </Card>
+          <Card className="kpi">
+            <div className="label">Earnings</div>
+            <div className="value">{formatPkr(earning)}</div>
           </Card>
           <Card className="kpi">
             <div className="label">Investment</div>
-            <div className="value">{formatCurrency(investment)}</div>
+            <div className="value">{formatPkr(investment)}</div>
           </Card>
           <Card className="kpi">
             <div className="label">Expenses</div>
-            <div className="value">{formatCurrency(expense)}</div>
-          </Card>
-          <Card className="kpi">
-            <div className="label">Budget</div>
-            <div className="value">{formatCurrency(budget)}</div>
-            <div className="trend">Net {formatCurrency(net)}</div>
+            <div className="value">{formatPkr(expense)}</div>
+            <div className="trend">Budget {formatPkr(budget)} · Net {formatPkr(net)}</div>
           </Card>
         </div>
       ) : null}
 
       <Card>
         <div className="card-head">
-          <h2>{canSeeFinance ? "All entries" : "Your entries"}</h2>
+          <h2>{canSeeFinance ? "All entries" : "Saved for admin"}</h2>
           {canSeeFinance ? (
             <div className="toolbar">
               <select value={kindFilter} onChange={(event) => setKindFilter(event.target.value)}>
@@ -141,7 +177,7 @@ export default function FinancePage() {
                   <th>Title</th>
                   <th>Type</th>
                   <th>Amount</th>
-                  {canSeeFinance ? <th></th> : null}
+                  {canAddFinance ? <th></th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -164,12 +200,17 @@ export default function FinancePage() {
                           {FINANCE_KINDS.find((kind) => kind.id === item.kind)?.label}
                         </span>
                       </td>
-                      <td>{formatCurrency(item.amount)}</td>
-                      {canSeeFinance ? (
+                      <td>{formatPkr(item.amount)}</td>
+                      {canAddFinance ? (
                         <td>
-                          <button className="btn ghost" onClick={() => void deleteFinanceEntry(item.id)}>
-                            Remove
-                          </button>
+                          <div className="toolbar">
+                            <button className="btn outline" onClick={() => startEdit(item.id)}>
+                              Update
+                            </button>
+                            <button className="btn ghost" onClick={() => void deleteFinanceEntry(item.id)}>
+                              Remove
+                            </button>
+                          </div>
                         </td>
                       ) : null}
                     </tr>
@@ -179,7 +220,9 @@ export default function FinancePage() {
             </table>
           </div>
         ) : (
-          <p className="empty-note">No finance entries yet.</p>
+          <p className="empty-note">
+            {canSeeFinance ? "No finance entries yet." : "Add investment, earnings or revenue. Admin will see the amounts."}
+          </p>
         )}
       </Card>
 
@@ -199,8 +242,8 @@ export default function FinancePage() {
                 </div>
                 <div className="toolbar">
                   <RoleBadge role={row.employee.role} />
-                  <span className="lead-badge revenue">In {formatCurrency(row.revenue)}</span>
-                  <span className="lead-badge expense">Out {formatCurrency(row.expense)}</span>
+                  <span className="lead-badge revenue">In {formatPkr(row.revenue)}</span>
+                  <span className="lead-badge expense">Out {formatPkr(row.expense)}</span>
                 </div>
               </div>
             ))}
@@ -210,26 +253,27 @@ export default function FinancePage() {
 
       <Modal
         open={open}
-        title="Add finance entry"
-        onClose={() => {
-          setOpen(false);
-          setForm({ ...emptyForm, occurredAt: dateKey() });
-        }}
+        title={editingId ? "Update finance" : "Add finance entry"}
+        onClose={closeModal}
       >
         <form
           className="form-grid"
           onSubmit={async (event) => {
             event.preventDefault();
-            await addFinanceEntry({
+            const payload = {
               kind: form.kind,
               title: form.title,
               amount: Number(form.amount),
               notes: form.notes,
               occurredAt: form.occurredAt,
               ownerId: canSeeFinance && form.ownerId ? form.ownerId : undefined,
-            });
-            setOpen(false);
-            setForm({ ...emptyForm, occurredAt: dateKey() });
+            };
+            if (editingId) {
+              await updateFinanceEntry(editingId, payload);
+            } else {
+              await addFinanceEntry(payload);
+            }
+            closeModal();
           }}
         >
           <Field label="Type">
@@ -257,10 +301,10 @@ export default function FinancePage() {
               required
               value={form.title}
               onChange={(event) => setForm({ ...form, title: event.target.value })}
-              placeholder="Client payment, ad spend, seed round..."
+              placeholder="Investment received, monthly revenue..."
             />
           </Field>
-          <Field label="Amount">
+          <Field label="Amount (PKR)">
             <input
               required
               type="number"
@@ -268,7 +312,7 @@ export default function FinancePage() {
               step="1"
               value={form.amount}
               onChange={(event) => setForm({ ...form, amount: event.target.value })}
-              placeholder="0"
+              placeholder="Rs 0"
             />
           </Field>
           {canSeeFinance ? (
@@ -294,10 +338,10 @@ export default function FinancePage() {
             />
           </Field>
           <div className="modal-actions">
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+            <Button variant="ghost" onClick={closeModal}>
               Cancel
             </Button>
-            <Button type="submit">Save entry</Button>
+            <Button type="submit">{editingId ? "Save update" : "Save entry"}</Button>
           </div>
         </form>
       </Modal>

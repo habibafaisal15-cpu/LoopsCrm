@@ -74,7 +74,7 @@ export async function reviewLeave(
   id: string,
   input: { status: Exclude<LeaveStatus, "pending">; reviewNote?: string },
 ) {
-  if (!canManageHr(actor.role)) throw new Error("Only admin, HR or a manager can review leave");
+  if (!canManageHr(actor.role)) throw new Error("Only admin or a manager can review leave");
   const current = await db.leaveRequest.findUnique({ where: { id } });
   if (!current) throw new Error("Leave request not found");
   if (current.status !== "pending") throw new Error("This leave request is already closed");

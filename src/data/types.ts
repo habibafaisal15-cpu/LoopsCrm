@@ -23,7 +23,7 @@ export const PIPELINE_STAGES: { id: DealStage; label: string }[] = [
 export const EMPLOYEE_ROLES: { id: EmployeeRole; label: string; description: string }[] = [
   { id: "admin", label: "Admin", description: "See every lead and phone number, add employees, and review all work" },
   { id: "manager", label: "Manager", description: "See team counts and log daily tasks. Admin sees tasks you mark done." },
-  { id: "hr", label: "HR", description: "Attendance, leave requests, and the people roster" },
+  { id: "hr", label: "HR", description: "Log and update company finances in PKR. Only admin can see the totals." },
   { id: "sales", label: "Business Developer", description: "Daily cold calls, leads, follow-ups, clients and your own tasks" },
   { id: "developer", label: "Developer", description: "Log websites, POS builds, discussions, ideas and daily tasks" },
   { id: "support", label: "Support", description: "Own conversations and customer tasks" },
@@ -234,10 +234,11 @@ export interface LeaveRequestItem {
   createdAt: string;
 }
 
-export type FinanceKind = "revenue" | "investment" | "expense" | "budget";
+export type FinanceKind = "revenue" | "earning" | "investment" | "expense" | "budget";
 
 export const FINANCE_KINDS: { id: FinanceKind; label: string }[] = [
   { id: "revenue", label: "Revenue" },
+  { id: "earning", label: "Earnings" },
   { id: "investment", label: "Investment" },
   { id: "expense", label: "Expense" },
   { id: "budget", label: "Budget" },

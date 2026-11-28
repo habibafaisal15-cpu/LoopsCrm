@@ -23,6 +23,14 @@ export function formatCurrency(value: number) {
   }).format(value);
 }
 
+export function formatPkr(value: number) {
+  return new Intl.NumberFormat("en-PK", {
+    style: "currency",
+    currency: "PKR",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
 export function formatDate(value: string | Date, options?: Intl.DateTimeFormatOptions) {
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("en-GB", {
