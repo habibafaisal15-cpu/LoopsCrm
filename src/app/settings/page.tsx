@@ -82,7 +82,7 @@ export default function SettingsPage() {
           <h2>Team access</h2>
           <p>
             {isAdmin
-              ? "You can add employees, set their role, and open each profile to see the work they have done."
+              ? "You can add employees, set their role, reset their password, and open each profile to see the work they have done."
               : "Sales and support only see their own contacts, deals, tasks and messages. Ask an admin to change your role."}
           </p>
           <div className="company-meta">

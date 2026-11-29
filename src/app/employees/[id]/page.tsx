@@ -22,6 +22,8 @@ export default function EmployeeProfilePage() {
   } = useCrm();
   const employee = employeeById(params.id);
   const [role, setRole] = useState<EmployeeRole | undefined>(employee?.role);
+  const [password, setPassword] = useState("");
+  const [passwordSaved, setPasswordSaved] = useState(false);
   const canViewWork = Boolean(employee && (canSeeAllWork || currentEmployee.id === employee.id));
   const canSeePersonPii = Boolean(employee && (isAdmin || currentEmployee.id === employee.id));
 
@@ -128,6 +130,30 @@ export default function EmployeeProfilePage() {
               }
             >
               {employee.status === "active" ? "Mark inactive" : "Reactivate"}
+            </Button>
+            <label className="field">
+              <span>New password</span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="At least 6 characters"
+              />
+            </label>
+            <Button
+              variant="outline"
+              onClick={() => {
+                void updateEmployee(employee.id, { password })
+                  .then(() => {
+                    setPassword("");
+                    setPasswordSaved(true);
+                    window.setTimeout(() => setPasswordSaved(false), 1800);
+                  })
+                  .catch(() => undefined);
+              }}
+            >
+              {passwordSaved ? "Password saved" : "Set password"}
             </Button>
           </div>
         ) : null}

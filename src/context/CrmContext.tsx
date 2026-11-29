@@ -94,7 +94,7 @@ interface CrmContextValue extends CrmData {
   addEmployee: (
     input: Omit<Employee, "id" | "status" | "joinedAt"> & { joinedAt?: string; password?: string },
   ) => Promise<void>;
-  updateEmployee: (id: string, next: Partial<Employee>) => Promise<void>;
+  updateEmployee: (id: string, next: Partial<Employee> & { password?: string }) => Promise<void>;
   addContact: (input: Omit<Contact, "id">) => Promise<void>;
   addCompany: (input: Omit<Company, "id">) => Promise<void>;
   addDeal: (input: Omit<Deal, "id">) => Promise<void>;

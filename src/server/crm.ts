@@ -159,7 +159,13 @@ export async function createEmployee(
 export async function updateEmployee(
   actor: Employee,
   id: string,
-  input: Partial<{ role: EmployeeRole; status: "active" | "inactive"; bio: string; title: string }>,
+  input: Partial<{
+    role: EmployeeRole;
+    status: "active" | "inactive";
+    bio: string;
+    title: string;
+    password: string;
+  }>,
 ) {
   if (actor.role !== "admin" && actor.id !== id) {
     throw new Error("You can only update your own profile");
@@ -167,6 +173,15 @@ export async function updateEmployee(
   if ((input.role || input.status) && actor.role !== "admin") {
     throw new Error("Only an admin can change roles or status");
   }
+
+  let passwordHash: string | undefined;
+  if (input.password !== undefined) {
+    if (actor.role !== "admin") throw new Error("Only an admin can change passwords");
+    const password = input.password.trim();
+    if (password.length < 6) throw new Error("Password must be at least 6 characters");
+    passwordHash = await hashPassword(password);
+  }
+
   const employee = await db.employee.update({
     where: { id },
     data: {
@@ -174,8 +189,18 @@ export async function updateEmployee(
       status: input.status,
       bio: input.bio,
       title: input.title,
+      ...(passwordHash ? { passwordHash } : {}),
     },
   });
+
+  if (passwordHash) {
+    await logActivity({
+      type: "deal",
+      text: `${actor.greetingName} reset the password for ${employee.name}`,
+      ownerId: actor.id,
+    });
+  }
+
   return publicEmployee(employee);
 }
 
